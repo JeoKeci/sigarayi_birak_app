@@ -64,7 +64,7 @@ class HomeScreen(MDScreen):
             orientation='horizontal', adaptive_height=True, size_hint_x=None,
             width="250dp", spacing="5dp", pos_hint={'center_x': 0.5}
         )
-        days_text_label = MDLabel(
+        self.days_text_label = MDLabel(
             text="Gündür İçmiyorsun", font_style="H6",
             theme_text_color="Secondary", halign="right",
             size_hint_x=None, width="220dp"
@@ -73,7 +73,7 @@ class HomeScreen(MDScreen):
             icon="rocket-launch-outline",
             theme_text_color="Secondary", halign="left"
         )
-        days_text_layout.add_widget(days_text_label)
+        days_text_layout.add_widget(self.days_text_label)
         days_text_layout.add_widget(days_text_icon)
         
         self.money_saved_label = MDLabel(text="Biriktirilen Para: ₺--", halign="center", font_style="Body1")

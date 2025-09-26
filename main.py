@@ -2,6 +2,7 @@
 
 from kivymd.app import MDApp
 from kivy.uix.screenmanager import ScreenManager
+from core.notification_manager import NotificationManager
 from screens.home_screen import HomeScreen
 from screens.settings_screen import SettingsScreen
 from screens.achievements_screen import AchievementsScreen
@@ -9,7 +10,7 @@ from screens.symptoms_screen import SymptomsScreen
 from screens.craving_log_screen import CravingLogScreen
 from screens.privacy_policy_screen import PrivacyPolicyScreen
 from screens.daily_log_history_screen import DailyLogHistoryScreen
-from database.db_manager import DatabaseManager 
+from database.db_manager import DatabaseManager
 
 class SigarayiBirakApp(MDApp):
     
@@ -18,7 +19,8 @@ class SigarayiBirakApp(MDApp):
 
     def build(self):
         self.db_manager = DatabaseManager()
-        # ... (build metodunun geri kalanı aynı)
+        self.notification_manager = NotificationManager(self.db_manager)
+
         profile_data = self.db_manager.load_user_profile()
         if profile_data:
             self.theme_cls.theme_style = profile_data[3]
@@ -43,6 +45,12 @@ class SigarayiBirakApp(MDApp):
             sm.current = 'home'
 
         return sm
+
+    def on_start(self):
+        """Uygulama başladığında çalışır."""
+        profile = self.db_manager.load_user_profile()
+        if profile:
+            self.notification_manager.check_and_send_notifications(profile)
 
 if __name__ == "__main__":
     SigarayiBirakApp().run()

@@ -47,6 +47,12 @@ class DatabaseManager:
                     cigarette_count INTEGER NOT NULL
                 )
             """)
+
+            self.cursor.execute("""
+                CREATE TABLE IF NOT EXISTS awarded_badges_log (
+                    badge_id TEXT PRIMARY KEY
+                )
+            """)
             
             try:
                 self.cursor.execute("ALTER TABLE user_profile ADD COLUMN theme_style TEXT DEFAULT 'Dark'")
@@ -183,3 +189,31 @@ class DatabaseManager:
         finally:
             self._close_connection()
         return last_date
+
+    def log_badge_as_awarded(self, badge_id):
+        """
+        Verilen badge_id'yi veritabanına kaydeder.
+        """
+        try:
+            self._get_connection()
+            self.cursor.execute("INSERT OR IGNORE INTO awarded_badges_log (badge_id) VALUES (?)", (badge_id,))
+        except Exception as e:
+            print(f"Kazanılan rozet kaydetme hatası: {e}")
+        finally:
+            self._close_connection()
+
+    def get_awarded_badge_ids(self):
+        """
+        Daha önce kazanılmış tüm rozetlerin id'lerini döndürür.
+        """
+        ids = []
+        try:
+            self._get_connection()
+            self.cursor.execute("SELECT badge_id FROM awarded_badges_log")
+            # fetchall'dan gelen demet listesini düz bir listeye çevir
+            ids = [item[0] for item in self.cursor.fetchall()]
+        except Exception as e:
+            print(f"Kazanılmış rozetleri yükleme hatası: {e}")
+        finally:
+            self._close_connection()
+        return ids
